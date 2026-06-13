@@ -253,8 +253,8 @@ input:focus, select:focus, button:focus {
   color: var(--text-secondary);
 }
 
-.input-with-symbol input {
-  padding-left: 24px;
+.budget-wrapper .input-with-symbol input {
+  padding-left: 32px;
 }
 
 .budget-wrapper input {
