@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Cooking Meal Planner &amp; Budget Feasibility Tool</title>
+  <meta name="description" content="Plan breakfast, lunch, and dinner, compile dynamic grocery lists, swap dietary substitutions, and track cooking tasks within your budget.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Skip link for keyboard/screen reader accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="app-header" role="banner">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🍳</span>
+      <h1>ChefPlan</h1>
+    </div>
+    <div class="controls-group">
+      <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-container" role="main">
+    
+    <!-- LEFT COLUMN: Planning & Budgeting -->
+    <div class="left-column">
+      
+      <!-- BUDGET BOARD CARD -->
+      <section class="app-card" id="budget-card" aria-labelledby="budget-title">
+        <h2 id="budget-title" class="card-title">
+          <span class="card-title-icon" aria-hidden="true">💳</span> Budget Feasibility
+        </h2>
+        <div class="budget-wrapper">
+          <div class="budget-inputs">
+            <div class="input-container">
+              <label for="budget-limit">Total Meal Budget</label>
+              <div class="input-with-symbol">
+                <span class="input-symbol" aria-hidden="true">$</span>
+                <input type="number" id="budget-limit" min="1" max="1000" step="0.5" value="15.00" aria-describedby="budget-desc">
+              </div>
+              <span id="budget-desc" class="sr-only">Enter your maximum budget in dollars. The app calculates meal cost feasibility instantly.</span>
+            </div>
+          </div>
+
+          <div class="budget-stats">
+            <div class="stat-box" aria-live="polite">
+              <div class="stat-label">Total Cost</div>
+              <div class="stat-value" id="total-cost-val">$0.00</div>
+            </div>
+            <div class="stat-box" aria-live="polite">
+              <div class="stat-label">Remaining</div>
+              <div class="stat-value" id="remaining-val">$15.00</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar showing budget usage -->
+          <div>
+            <span id="progress-label" class="sr-only">Budget usage meter</span>
+            <div class="progress-container" role="progressbar" aria-labelledby="progress-label" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" id="budget-progress-bar"></div>
+            </div>
+          </div>
+
+          <!-- Over budget warning alert banner -->
+          <div class="alert-banner hidden" id="budget-alert" role="alert" aria-live="assertive">
+            <span aria-hidden="true">⚠️</span>
+            <div>
+              <strong>Over Budget!</strong> Consider swapping ingredients for cheaper alternatives or choosing lower-cost meals.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MEAL SELECTION PANEL -->
+      <section class="app-card" id="meal-planner-card" aria-labelledby="meal-planner-title">
+        <h2 id="meal-planner-title" class="card-title">
+          <span class="card-title-icon" aria-hidden="true">📅</span> Structured Meal Planner
+        </h2>
+        
+        <div class="meal-selector-grid">
+          <!-- Breakfast Slot -->
+          <div class="meal-slot">
+            <div class="meal-slot-header">
+              <span class="meal-slot-label breakfast-tag">Breakfast</span>
+            </div>
+            <label for="breakfast-select" class="sr-only">Select Breakfast Meal</label>
+            <select id="breakfast-select" class="meal-select">
+              <option value="">-- Choose Breakfast --</option>
+            </select>
+            <div class="meal-details-preview" id="breakfast-preview">
+              <p class="empty-state">No breakfast selected</p>
+            </div>
+          </div>
+
+          <!-- Lunch Slot -->
+          <div class="meal-slot">
+            <div class="meal-slot-header">
+              <span class="meal-slot-label lunch-tag">Lunch</span>
+            </div>
+            <label for="lunch-select" class="sr-only">Select Lunch Meal</label>
+            <select id="lunch-select" class="meal-select">
+              <option value="">-- Choose Lunch --</option>
+            </select>
+            <div class="meal-details-preview" id="lunch-preview">
+              <p class="empty-state">No lunch selected</p>
+            </div>
+          </div>
+
+          <!-- Dinner Slot -->
+          <div class="meal-slot">
+            <div class="meal-slot-header">
+              <span class="meal-slot-label dinner-tag">Dinner</span>
+            </div>
+            <label for="dinner-select" class="sr-only">Select Dinner Meal</label>
+            <select id="dinner-select" class="meal-select">
+              <option value="">-- Choose Dinner --</option>
+            </select>
+            <div class="meal-details-preview" id="dinner-preview">
+              <p class="empty-state">No dinner selected</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN: Output Lists -->
+    <div class="right-column">
+      
+      <!-- GROCERY & SUBSTITUTIONS -->
+      <section class="app-card" id="grocery-card" aria-labelledby="grocery-title">
+        <h2 id="grocery-title" class="card-title">
+          <span class="card-title-icon" aria-hidden="true">🛒</span> Grocery List &amp; Substitutions
+        </h2>
+        <p class="sr-only">Check items off your grocery list. Tap the light bulb icon to swap an ingredient for an alternative dietary option.</p>
+        <div id="grocery-list-container" class="grocery-categories">
+          <p class="empty-state">Select meals to generate your grocery list.</p>
+        </div>
+      </section>
+
+      <!-- STEP BY STEP PREP TODO LIST -->
+      <section class="app-card" id="todo-card" aria-labelledby="todo-title">
+        <h2 id="todo-title" class="card-title">
+          <span class="card-title-icon" aria-hidden="true">✅</span> Cooking Todo List
+        </h2>
+        
+        <div class="todo-progress-section">
+          <div class="todo-progress-text">Preparation Steps Progress</div>
+          <div class="todo-progress-percent" id="todo-progress-percent">0%</div>
+        </div>
+
+        <div id="todo-list-container" class="todo-list-container">
+          <p class="empty-state">Select meals to generate your step-by-step preparation list.</p>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="app-footer" role="contentinfo">
+    <p>&copy; 2026 ChefPlan Meal Planner. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="test-runner.html" class="footer-link" target="_blank" rel="noopener">Run Unit Tests Suite</a>
+    </div>
+  </footer>
+
+  <!-- Load Recipe Database first, then load main App Logic -->
+  <script src="recipes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

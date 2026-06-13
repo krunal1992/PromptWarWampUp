@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChefPlan - Automated Test Runner</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+    .back-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+    .summary-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+    }
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .summary-value {
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+    .summary-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .test-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .test-item {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .test-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .test-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .test-error {
+      color: var(--danger);
+      font-family: monospace;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      background: rgba(239, 68, 68, 0.1);
+      padding: 0.5rem;
+      border-radius: 4px;
+      border-left: 3px solid var(--danger);
+    }
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .badge-success {
+      background-color: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+    }
+    .badge-danger {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+    .run-btn {
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .run-btn:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ChefPlan Test Runner</h1>
+        <p style="color: var(--text-muted); margin: 0.25rem 0 0 0;">Unit tests for budget calculations, substitutions, and grocery aggregates.</p>
+      </div>
+      <a href="index.html" class="back-link">&larr; Back to App</a>
+    </header>
+
+    <main>
+      <div class="summary-card">
+        <div class="summary-item">
+          <span class="summary-value" id="val-total">0</span>
+          <span class="summary-label">Total Tests</span>
+        </div>
+        <div class="summary-item" style="color: var(--success);">
+          <span class="summary-value" id="val-passed">0</span>
+          <span class="summary-label">Passed</span>
+        </div>
+        <div class="summary-item" style="color: var(--danger);">
+          <span class="summary-value" id="val-failed">0</span>
+          <span class="summary-label">Failed</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1.5rem; display: flex; justify-content: flex-end;">
+        <button id="run-btn" class="run-btn">Run Suite</button>
+      </div>
+
+      <div id="test-results-container" class="test-list">
+        <!-- Dynamically filled test results -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Load dependencies: Business Logic & Test Specs -->
+  <script src="recipes.js"></script>
+  <script src="app.js"></script>
+  <script src="app.test.js"></script>
+
+  <script>
+    const runBtn = document.getElementById("run-btn");
+    const container = document.getElementById("test-results-container");
+    const totalEl = document.getElementById("val-total");
+    const passedEl = document.getElementById("val-passed");
+    const failedEl = document.getElementById("val-failed");
+
+    function runTestRunner() {
+      container.innerHTML = "";
+      
+      let total = window.appTests.length;
+      let passed = 0;
+      let failed = 0;
+
+      window.appTests.forEach(testSpec => {
+        const item = document.createElement("div");
+        item.className = "test-item";
+
+        const info = document.createElement("div");
+        info.className = "test-info";
+
+        const name = document.createElement("span");
+        name.className = "test-name";
+        name.textContent = testSpec.name;
+        info.appendChild(name);
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+
+        try {
+          testSpec.run();
+          badge.textContent = "Passed";
+          badge.classList.add("badge-success");
+          passed++;
+        } catch (err) {
+          badge.textContent = "Failed";
+          badge.classList.add("badge-danger");
+          
+          const errDiv = document.createElement("div");
+          errDiv.className = "test-error";
+          errDiv.textContent = err.stack || err.message;
+          info.appendChild(errDiv);
+          failed++;
+        }
+
+        item.appendChild(info);
+        item.appendChild(badge);
+        container.appendChild(item);
+      });
+
+      totalEl.textContent = total;
+      passedEl.textContent = passed;
+      failedEl.textContent = failed;
+    }
+
+    // Autorun on page load
+    window.addEventListener("DOMContentLoaded", runTestRunner);
+    runBtn.addEventListener("click", runTestRunner);
+  </script>
+</body>
+</html>

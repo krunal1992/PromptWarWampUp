@@ -1,0 +1,12 @@
+{
+  "name": "chefplan-cooking-planner",
+  "version": "1.0.0",
+  "description": "Smart cooking meal planner and budget feasibility application",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y http-server -p 8080 -c-1",
+    "test": "echo 'Open test-runner.html in the browser to run tests'"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
